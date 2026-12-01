@@ -1,0 +1,63 @@
+[project]
+name = "passmanago"
+version = "0.1.0"
+description = "Local password manager (Argon2id + XChaCha20-Poly1305)"
+readme = "README.md"
+requires-python = ">=3.12"
+# Runtime dependencies are added with `uv add` when they are first needed
+# (PyNaCl in stage 2, Typer in stage 5) - each one is attack surface.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "hypothesis>=6.120",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.0,<0.14"]
+build-backend = "uv_build"
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle: basic style errors
+    "F",       # pyflakes: unused imports/variables, undefined names
+    "I",       # isort: import ordering
+    "N",       # pep8-naming
+    "UP",      # pyupgrade: modern syntax for the target Python
+    "B",       # flake8-bugbear: likely bugs (mutable defaults etc.)
+    "S",       # flake8-bandit: security checks (random, eval, hardcoded secrets...)
+    "SIM",     # flake8-simplify
+    "RUF",     # ruff-specific rules
+]
+
+[tool.ruff.lint.per-file-ignores]
+# assert is the whole point of pytest tests; S105/S106 flag "hardcoded passwords",
+# which in tests are fake test values by design.
+"tests/**" = ["S101", "S105", "S106"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+files = ["src", "tests"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "-ra",                     # summary of skipped/failed tests at the end
+    "--strict-markers",        # typo in @pytest.mark.xxx = error, not a silent new marker
+    "--strict-config",         # typo in this section = error
+    "--import-mode=importlib", # no __init__.py needed in tests/, no name clashes
+]
+xfail_strict = true            # an "expected failure" that suddenly passes = error
